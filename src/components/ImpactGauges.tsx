@@ -1,0 +1,133 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import { useMockData } from '@/context/MockDataContext';
+import { TrendingUp, Leaf } from 'lucide-react';
+
+export default function ImpactGauges() {
+  const { machines, robots } = useMockData();
+  const [moneySaved, setMoneySaved] = useState(0);
+  const [carbonOffset, setCarbonOffset] = useState(0);
+
+  useEffect(() => {
+    // Calculate metrics based on mock data
+    const totalHeatCaptured = machines.reduce((sum, m) => sum + m.heatOutput, 0);
+    const totalRobots = robots.length;
+    
+    // Estimate money saved (assuming $0.12 per kWh and 40% conversion efficiency)
+    const powerGenerated = (totalHeatCaptured * 0.40);
+    const dailySavings = powerGenerated * 24 * 0.12; // Daily cost
+    const monthlySavings = dailySavings * 30;
+    
+    // Carbon offset (assuming 0.5 kg CO2 per kWh)
+    const dailyCarbon = powerGenerated * 24 * 0.5 / 1000; // Convert to tons
+    const monthlyCarbon = dailyCarbon * 30;
+
+    setMoneySaved(monthlySavings);
+    setCarbonOffset(monthlyCarbon);
+  }, [machines, robots]);
+
+  return (
+    <div className="space-y-6">
+      {/* Money Saved Gauge */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <h3 className="text-lg font-semibold flex items-center gap-2 text-vgrid-blue">
+            <TrendingUp className="w-5 h-5" />
+            Monthly Savings
+          </h3>
+          <span className="text-2xl font-bold text-vgrid-green">
+            ${moneySaved.toFixed(0)}
+          </span>
+        </div>
+        <div className="w-full bg-gray-700/30 rounded-full h-3 overflow-hidden border border-vgrid-blue/30">
+          <div
+            className="bg-gradient-to-r from-vgrid-blue to-vgrid-green h-full transition-all duration-500"
+            style={{ width: `${Math.min((moneySaved / 10000) * 100, 100)}%` }}
+          />
+        </div>
+        <p className="text-xs text-gray-400">Target: $10,000/month</p>
+      </div>
+
+      {/* Power Generation Gauge */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <h3 className="text-lg font-semibold text-vgrid-purple">
+            Power Generated
+          </h3>
+          <span className="text-2xl font-bold text-vgrid-orange">
+            342 kW
+          </span>
+        </div>
+        <div className="w-full bg-gray-700/30 rounded-full h-3 overflow-hidden border border-vgrid-purple/30">
+          <div
+            className="bg-gradient-to-r from-vgrid-purple to-vgrid-orange h-full"
+            style={{ width: '68%' }}
+          />
+        </div>
+        <p className="text-xs text-gray-400">From {machines.length} active machines</p>
+      </div>
+
+      {/* Carbon Offset Gauge */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <h3 className="text-lg font-semibold flex items-center gap-2 text-green-400">
+            <Leaf className="w-5 h-5" />
+            Carbon Offset (Monthly)
+          </h3>
+          <span className="text-2xl font-bold text-green-400">
+            {carbonOffset.toFixed(2)} tons
+          </span>
+        </div>
+        <div className="w-full bg-gray-700/30 rounded-full h-3 overflow-hidden border border-green-500/30">
+          <div
+            className="bg-gradient-to-r from-green-600 to-green-400 h-full transition-all duration-500"
+            style={{ width: `${Math.min((carbonOffset / 50) * 100, 100)}%` }}
+          />
+        </div>
+        <p className="text-xs text-gray-400">Equivalent to {(carbonOffset / 0.0044).toFixed(0)} trees planted</p>
+      </div>
+
+      {/* Efficiency Rate */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <h3 className="text-lg font-semibold text-vgrid-blue">
+            System Efficiency
+          </h3>
+          <span className="text-2xl font-bold text-vgrid-blue">
+            87.3%
+          </span>
+        </div>
+        <div className="w-full bg-gray-700/30 rounded-full h-3 overflow-hidden border border-vgrid-blue/30">
+          <div
+            className="bg-gradient-to-r from-vgrid-blue to-cyan-400 h-full"
+            style={{ width: '87.3%' }}
+          />
+        </div>
+        <p className="text-xs text-gray-400">Excellent performance</p>
+      </div>
+
+      {/* Key Metrics Cards */}
+      <div className="grid grid-cols-2 gap-3 mt-6">
+        <div className="bg-vgrid-blue/10 rounded-lg p-3 border border-vgrid-blue/30">
+          <p className="text-xs text-gray-400">Active Robots</p>
+          <p className="text-lg font-bold text-vgrid-blue">{robots.length}</p>
+        </div>
+        <div className="bg-vgrid-green/10 rounded-lg p-3 border border-vgrid-green/30">
+          <p className="text-xs text-gray-400">Heat Captured</p>
+          <p className="text-lg font-bold text-vgrid-green">
+            {machines.reduce((sum, m) => sum + m.heatOutput, 0)} kW
+          </p>
+        </div>
+        <div className="bg-vgrid-purple/10 rounded-lg p-3 border border-vgrid-purple/30">
+          <p className="text-xs text-gray-400">Conversion Rate</p>
+          <p className="text-lg font-bold text-vgrid-purple">40%</p>
+        </div>
+        <div className="bg-green-500/10 rounded-lg p-3 border border-green-500/30">
+          <p className="text-xs text-gray-400">Uptime</p>
+          <p className="text-lg font-bold text-green-400">99.2%</p>
+        </div>
+      </div>
+    </div>
+  );
+}
