@@ -93,7 +93,7 @@ export default function MapVisualization({
 
                 {/* Tooltip */}
                 {hoveredId === `machine-${machine.id}` && (
-                  <div className="absolute -top-32 left-1/2 transform -translate-x-1/2 bg-vgrid-dark/95 border border-vgrid-blue/50 rounded-lg px-3 py-2 whitespace-nowrap text-xs z-20 backdrop-blur">
+                  <div className="absolute -top-16 left-1/2 transform -translate-x-1/2 bg-vgrid-dark/95 border border-vgrid-blue/50 rounded-lg px-3 py-2 whitespace-nowrap text-xs z-20 backdrop-blur">
                     <p className="font-semibold text-vgrid-blue">{machine.name}</p>
                     <p className="text-gray-300">{machine.heatOutput} kW</p>
                   </div>
@@ -167,7 +167,7 @@ export default function MapVisualization({
 
                 {/* Tooltip */}
                 {hoveredId === `robot-${robot.id}` && (
-                  <div className="absolute -top-32 left-1/2 transform -translate-x-1/2 bg-vgrid-dark/95 border border-vgrid-green/50 rounded-lg px-3 py-2 whitespace-nowrap text-xs z-20 backdrop-blur">
+                  <div className="absolute -top-16 left-1/2 transform -translate-x-1/2 bg-vgrid-dark/95 border border-vgrid-green/50 rounded-lg px-3 py-2 whitespace-nowrap text-xs z-20 backdrop-blur">
                     <p className="font-semibold text-vgrid-green">{robot.name}</p>
                     <p className="text-gray-300">{robot.status}</p>
                     <p className="text-gray-400">{(robot.thermalLoad * 100).toFixed(0)}% Loaded</p>
