@@ -24,6 +24,7 @@ __pycache__/
 *$py.class
 *.so
 .pyc
+.venv
 
 # Debug
 npm-debug.log*
