@@ -26,7 +26,7 @@ export default function Home() {
           <Header />
 
           {/* Dashboard Grid */}
-          <div className="flex-1 overflow-auto grid grid-cols-1 lg:grid-cols-4 gap-4 p-4">
+          <div className="flex-1 overflow-auto grid grid-cols-1 lg:grid-cols-4 lg:grid-rows-[minmax(300px,_1fr)_1.5fr] gap-4 p-4">
             {/* Map Visualization - Takes up most of the space */}
             <div className="lg:col-span-2 lg:row-span-2 rounded-lg border border-vgrid-blue/30 glow-blue overflow-hidden">
               <MapVisualization
@@ -44,12 +44,12 @@ export default function Home() {
             </div>
 
             {/* Machine Details Panel */}
-            <div className="rounded-lg border border-vgrid-purple/30 overflow-auto">
+            <div className="row-span-1 rounded-lg border border-vgrid-purple/30 overflow-hidden">
               <MachineDetailPanel machineId={selectedMachine} />
             </div>
 
             {/* Robot Details Panel */}
-            <div className="rounded-lg border border-vgrid-orange/30 glow-orange overflow-auto">
+            <div className="row-span-1 rounded-lg border border-vgrid-orange/30 glow-orange overflow-hidden">
               <RobotDetailPanel robotId={selectedRobot} />
             </div>
           </div>
