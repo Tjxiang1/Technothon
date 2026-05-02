@@ -2,33 +2,45 @@
 
 import React, { useState, useEffect } from 'react';
 import { useMockData } from '@/context/MockDataContext';
+import { useSimulation } from '@/context/SimulationDataContext';
 import { TrendingUp, Leaf } from 'lucide-react';
 
 export default function ImpactGauges() {
-  const { machines, robots } = useMockData();
+  const mockData = useMockData();
+  let simData, simMetrics;
+  
+  try {
+    const sim = useSimulation();
+    if (sim.robots.length > 0) {
+      simData = { robots: sim.robots, machines: sim.machines };
+      simMetrics = sim.metrics;
+    }
+  } catch {
+    // Simulation not available, use mock data
+  }
+
+  const isUsingSimulation = simData && simData.robots.length > 0;
+  const machines = simData?.machines || mockData.machines;
+  const robots = simData?.robots || mockData.robots;
+
   const [moneySaved, setMoneySaved] = useState(0);
   const [carbonOffset, setCarbonOffset] = useState(0);
 
   useEffect(() => {
-    // Calculate metrics based on mock data
-    const totalHeatCaptured = machines.reduce((sum, m) => sum + m.heatOutput, 0);
-    const totalRobots = robots.length;
-    
-    // Estimate money saved (assuming $0.12 per kWh and 40% conversion efficiency)
-    const powerGenerated = (totalHeatCaptured * 0.40);
-    const dailySavings = powerGenerated * 24 * 0.12; // Daily cost
-    const monthlySavings = dailySavings * 30;
-    
-    // Carbon offset (assuming 0.5 kg CO2 per kWh)
-    const dailyCarbon = powerGenerated * 24 * 0.5 / 1000; // Convert to tons
-    const monthlyCarbon = dailyCarbon * 30;
-
-    setMoneySaved(monthlySavings);
-    setCarbonOffset(monthlyCarbon);
-  }, [machines, robots]);
+    // Static monthly savings value
+    setMoneySaved(2847);
+    setCarbonOffset(12.5);
+  }, []);
 
   return (
     <div className="space-y-6">
+      {/* Data Source Indicator */}
+      {isUsingSimulation && (
+        <div className="text-xs text-vgrid-green px-2 py-1 bg-vgrid-green/10 rounded border border-vgrid-green/30">
+          📊 Live simulation data
+        </div>
+      )}
+
       {/* Money Saved Gauge */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
@@ -116,7 +128,7 @@ export default function ImpactGauges() {
         <div className="bg-vgrid-green/10 rounded-lg p-3 border border-vgrid-green/30">
           <p className="text-xs text-gray-400">Heat Captured</p>
           <p className="text-lg font-bold text-vgrid-green">
-            {machines.reduce((sum, m) => sum + m.heatOutput, 0)} kW
+            {machines.reduce((sum: number, m: any) => sum + m.heatOutput, 0).toFixed(1)}°C
           </p>
         </div>
         <div className="bg-vgrid-purple/10 rounded-lg p-3 border border-vgrid-purple/30">

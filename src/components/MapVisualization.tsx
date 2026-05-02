@@ -3,11 +3,37 @@
 import React, { useState, useEffect } from 'react';
 import { useMockData } from '@/context/MockDataContext';
 
+interface Position {
+  x: number;
+  y: number;
+}
+
+interface Machine {
+  id: string;
+  name: string;
+  type?: string;
+  position: Position;
+  heatOutput: number;
+  status?: string;
+  efficiency?: number;
+}
+
+interface Robot {
+  id: string;
+  name?: string;
+  position: Position;
+  target?: Position | null;
+  status?: string;
+  thermalLoad?: number;
+}
+
 interface MapVisualizationProps {
   onMachineClick: (id: string) => void;
   onRobotClick: (id: string) => void;
   selectedMachine: string | null;
   selectedRobot: string | null;
+  robots?: Robot[];
+  machines?: Machine[];
 }
 
 export default function MapVisualization({
@@ -15,8 +41,14 @@ export default function MapVisualization({
   onRobotClick,
   selectedMachine,
   selectedRobot,
+  robots: propsRobots,
+  machines: propsMachines,
 }: MapVisualizationProps) {
-  const { machines, robots } = useMockData();
+  const mockData = useMockData();
+  
+  // Use provided props if available, otherwise fall back to mock data
+  const robots = propsRobots ?? mockData.robots;
+  const machines = propsMachines ?? mockData.machines;
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   return (
@@ -66,12 +98,14 @@ export default function MapVisualization({
               >
                 {/* Heat Emission Aura */}
                 <div
-                  className={`absolute w-20 h-20 rounded-full blur-xl transition-all ${
-                    machine.heatOutput > 500
-                      ? 'bg-vgrid-orange/40'
-                      : machine.heatOutput > 300
-                      ? 'bg-vgrid-purple/30'
-                      : 'bg-vgrid-blue/20'
+                  className={`absolute rounded-full blur-xl transition-all ${
+                    machine.type === "Hub"
+                      ? 'w-24 h-24 bg-vgrid-blue/50 animate-pulse'
+                      : machine.heatOutput > 80
+                      ? 'w-20 h-20 bg-vgrid-orange/50'
+                      : machine.heatOutput > 60
+                      ? 'w-20 h-20 bg-vgrid-purple/40'
+                      : 'w-16 h-16 bg-vgrid-blue/30'
                   } ${selectedMachine === machine.id ? 'scale-150' : 'scale-100'}`}
                   style={{
                     transform: selectedMachine === machine.id 
@@ -82,20 +116,24 @@ export default function MapVisualization({
 
                 {/* Machine Icon */}
                 <div
-                  className={`relative w-12 h-12 rounded-lg border-2 flex items-center justify-center font-bold text-xs transition-all ${
-                    selectedMachine === machine.id
-                      ? 'border-vgrid-blue bg-vgrid-blue/30 scale-110'
-                      : 'border-vgrid-blue/50 bg-vgrid-blue/10'
+                  className={`relative w-12 h-12 rounded-lg border-2 flex items-center justify-center font-bold text-lg transition-all ${
+                    machine.type === "Hub"
+                      ? selectedMachine === machine.id
+                        ? 'border-vgrid-blue bg-vgrid-blue/40 scale-125'
+                        : 'border-vgrid-blue/70 bg-vgrid-blue/20'
+                      : selectedMachine === machine.id
+                      ? 'border-vgrid-orange bg-vgrid-orange/30 scale-110'
+                      : 'border-vgrid-orange/50 bg-vgrid-orange/10'
                   } ${hoveredId === `machine-${machine.id}` ? 'shadow-lg shadow-vgrid-blue/50' : ''}`}
                 >
-                  ⚙️
+                  {machine.type === "Hub" ? "🔌" : "🔥"}
                 </div>
 
                 {/* Tooltip */}
                 {hoveredId === `machine-${machine.id}` && (
-                  <div className="absolute -top-16 left-1/2 transform -translate-x-1/2 bg-vgrid-dark/95 border border-vgrid-blue/50 rounded-lg px-3 py-2 whitespace-nowrap text-xs z-20 backdrop-blur">
-                    <p className="font-semibold text-vgrid-blue">{machine.name}</p>
-                    <p className="text-gray-300">{machine.heatOutput} kW</p>
+                  <div className="absolute -top-16 left-1/2 transform -translate-x-1/2 bg-vgrid-dark/95 border border-vgrid-orange/50 rounded-lg px-3 py-2 whitespace-nowrap text-xs z-20 backdrop-blur">
+                    <p className="font-semibold text-vgrid-orange">{machine.name}</p>
+                    {machine.type !== "Hub" && <p className="text-gray-300">{machine.heatOutput.toFixed(1)}°C</p>}
                   </div>
                 )}
               </div>
@@ -167,10 +205,10 @@ export default function MapVisualization({
 
                 {/* Tooltip */}
                 {hoveredId === `robot-${robot.id}` && (
-                  <div className="absolute -top-16 left-1/2 transform -translate-x-1/2 bg-vgrid-dark/95 border border-vgrid-green/50 rounded-lg px-3 py-2 whitespace-nowrap text-xs z-20 backdrop-blur">
-                    <p className="font-semibold text-vgrid-green">{robot.name}</p>
-                    <p className="text-gray-300">{robot.status}</p>
-                    <p className="text-gray-400">{(robot.thermalLoad * 100).toFixed(0)}% Loaded</p>
+                  <div className="absolute top-12 left-1/2 transform -translate-x-1/2 bg-vgrid-dark/95 border border-vgrid-green/50 rounded-lg px-3 py-2 whitespace-nowrap text-xs z-20 backdrop-blur">
+                    <p className="font-semibold text-vgrid-green">{robot.name || robot.id}</p>
+                    {robot.status && <p className="text-gray-300">{robot.status}</p>}
+                    {robot.thermalLoad !== undefined && <p className="text-gray-400">{(robot.thermalLoad * 100).toFixed(0)}% Loaded</p>}
                   </div>
                 )}
               </div>
@@ -182,17 +220,22 @@ export default function MapVisualization({
       {/* Legend */}
       <div className="absolute bottom-4 right-4 bg-vgrid-dark/80 border border-vgrid-blue/30 rounded-lg p-3 text-xs space-y-2 backdrop-blur">
         <div className="flex items-center gap-2">
-          <div className="w-3 h-3 bg-vgrid-blue rounded-sm"/>
-          <span className="text-gray-300">Machine</span>
+          <span className="text-lg">🤖</span>
+          <span className="text-gray-300">Robot (Thermal Harvester)</span>
         </div>
         <div className="flex items-center gap-2">
-          <div className="w-3 h-3 bg-vgrid-green rounded-full"/>
-          <span className="text-gray-300">Robot</span>
+          <span className="text-lg">🔥</span>
+          <span className="text-gray-300">Hotspot (Heat Source)</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="text-lg">🔌</span>
+          <span className="text-gray-300">Discharge Hub</span>
         </div>
         <div className="border-t border-vgrid-blue/20 pt-2 mt-2">
-          <p className="text-gray-400">🔴 High Heat ({'>'}500kW)</p>
-          <p className="text-gray-400">🟠 Medium Heat (300-500kW)</p>
-          <p className="text-gray-400">🔵 Low Heat ({'<'}300kW)</p>
+          <p className="text-gray-400 text-xs">Temperature Guide:</p>
+          <p className="text-vgrid-orange text-xs">🔴 High (&gt;80°C)</p>
+          <p className="text-vgrid-purple text-xs">🟣 Medium (60-80°C)</p>
+          <p className="text-vgrid-blue text-xs">🔵 Low (&lt;60°C)</p>
         </div>
       </div>
     </div>

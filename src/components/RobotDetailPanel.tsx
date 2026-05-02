@@ -4,6 +4,7 @@
 import React, { useState, useEffect } from 'react';
 // Import Robot type and generator directly from MockDataContext
 import { useMockData, Robot, generateMockRobots } from '@/context/MockDataContext';
+import { useSimulation } from '@/context/SimulationDataContext';
 import { Battery, Navigation, Zap, CheckCircle } from 'lucide-react';
 
 // Import Firestore dependencies
@@ -15,9 +16,22 @@ interface RobotDetailPanelProps {
 }
 
 export default function RobotDetailPanel({ robotId }: RobotDetailPanelProps) {
-  // Current data source (MockDataContext)
-  const { robots } = useMockData();
-  const robot = robots.find((r) => r.id === robotId); // 'robot' now has the full type from MockDataContext
+  // Try to get from simulation first, fall back to mock data
+  const mockData = useMockData();
+  let simRobots: Robot[] = [];
+  
+  try {
+    const sim = useSimulation();
+    if (sim.robots.length > 0) {
+      simRobots = sim.robots as Robot[];
+    }
+  } catch {
+    // Simulation not available
+  }
+
+  // Use simulation robots if available, otherwise use mock robots
+  const allRobots = simRobots.length > 0 ? simRobots : mockData.robots;
+  const robot = allRobots.find((r) => r.id === robotId);
 
   // State for seeding operations
   const [seeding, setSeeding] = useState(false);

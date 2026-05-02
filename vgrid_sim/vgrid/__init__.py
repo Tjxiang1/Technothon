@@ -12,12 +12,13 @@ def build_mock_mission_state() -> MissionState:
     robots = [
         Robot(id="R01", x=0, y=0),
         Robot(id="R02", x=2, y=7),
+        Robot(id="R03", x=5, y=3),
+        Robot(id="R04", x=8, y=6),
     ]
 
     hotspots = [
         Hotspot(id="H01", name="Industrial Oven", x=8, y=2, temperature=85.0, heat_value=120.0),
         Hotspot(id="H02", name="Steam Pipe Junction", x=5, y=5, temperature=78.0, heat_value=90.0),
-        Hotspot(id="H03", name="Cooling Compressor", x=9, y=7, temperature=64.0, heat_value=70.0),
     ]
 
     return MissionState(factory_map=factory, robots=robots, hotspots=hotspots)
