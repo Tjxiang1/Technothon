@@ -244,7 +244,7 @@ This project is part of the Technothon Hackathon. See LICENSE file for details.
 
 - V-GRID project team
 - Technothon organizers
-- Contributors and advisors
+- Contributors and advisor
 
 ---
 
